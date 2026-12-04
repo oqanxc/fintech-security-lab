@@ -16,3 +16,4 @@ def vulnerable_ssti():
     """
 
     return render_template_string(template)
+
