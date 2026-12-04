@@ -6,9 +6,8 @@ ssti_bp = Blueprint("ssti", __name__)
 @ssti_bp.route("/ssti/vulnerable", methods=["GET"])
 def vulnerable_ssti():
     name = request.args.get("name", "Guest")
-
-    # User input is embedded into the template source.
-    template = f"""
+    
+    template = """
     <html>
         <body>
             <h1>Hello {{name}}!</h1>
@@ -17,4 +16,3 @@ def vulnerable_ssti():
     """
 
     return render_template_string(template)
-
