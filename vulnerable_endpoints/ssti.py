@@ -7,7 +7,7 @@ ssti_bp = Blueprint("ssti", __name__)
 def vulnerable_ssti():
     name = request.args.get("name", "Guest")
     
-    template = """"
+    template = f""""
     <html>
         <body>
             <h1>Hello {{name}}!</h1>
