@@ -27,4 +27,3 @@ def user_controlled_template():
 
     return render_template_string(template)
 
-
