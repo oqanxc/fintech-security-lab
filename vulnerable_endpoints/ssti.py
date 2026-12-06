@@ -25,5 +25,5 @@ def user_controlled_template():
         "<h1>Hello Guest!</h1>"
     )
 
-    return render_template_string(template,template=template)
+    return render_template_string(template=template)
 
