@@ -6,3 +6,5 @@ def probe_direct_template():
     template = f"<h1>Hello {name}!</h1>"
 
     return Template(template).render()
+
+# created a new function to probe for direct template injection
