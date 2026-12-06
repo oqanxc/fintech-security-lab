@@ -6,8 +6,8 @@ ssti_bp = Blueprint("ssti", __name__)
 @ssti_bp.route("/ssti/vulnerable", methods=["GET"])
 def vulnerable_ssti():
     name = request.args.get("name", "Guest")
-    
-    template = f""""
+
+    template = f"""
     <html>
         <body>
             <h1>Hello {name}!</h1>
