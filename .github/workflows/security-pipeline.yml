@@ -121,27 +121,48 @@ jobs:
           output: sarif-results
 
       
-      - name: Debug CodeQL Findings
-        if: always()
+      
+      - name: CodeQL Security Gate 
+        shell: bash
         run: |
-          for file in sarif-results/*.sarif; do
-            echo "===== $file ====="
+          failed=0
 
-            jq -r '
+          shopt -s nullglob
+
+          for file in sarif-results/*.sarif; do
+            echo "Checking $file"
+
+            findings=$(jq -r '
               .runs[] as $run
-              | $run.results[]?
-              | . as $result
+              | ([
+                  $run.tool.driver.rules[]?,
+                  $run.tool.extensions[]?.rules[]?
+                ]) as $rules
+              | $run.results[]? as $result
+              | (first($rules[] | select(.id == $result.ruleId)) // {}) as $rule
               | (
-                  $run.tool.driver.rules[]
-                  | select(.id == $result.ruleId)
-                ) as $rule
-              | "Rule: \($result.ruleId)\n"
-                + "Message: \($result.message.text)\n"
-                + "Severity: \($rule.properties["security-severity"] // "Not defined")\n"
-                + "File: \($result.locations[0].physicalLocation.artifactLocation.uri)\n"
-                + "Line: \($result.locations[0].physicalLocation.region.startLine)\n"
-            ' "$file"
+                  $rule.properties["security-severity"]
+                  // $result.properties["security-severity"]
+                  // "0"
+                  | tonumber? // 0
+                ) as $score
+              | select($score >= 7.0)
+              | "\($result.ruleId) | Score: \($score) | \($result.message.text // "No description")"
+            ' "$file")
+
+            if [ -n "$findings" ]; then
+              echo "$findings"
+              failed=1
+            fi
           done
+
+          if [ "$failed" -eq 1 ]; then
+            echo "Security Gate FAILED: High/Critical vulnerabilities detected."
+            exit 1
+          fi
+
+          echo "Security Gate PASSED."
+
 
 
       - name: Upload CodeQL SARIF Artifact
