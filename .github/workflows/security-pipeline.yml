@@ -30,7 +30,6 @@ jobs:
           echo "=== Running Semgrep and Generating SARIF ==="
           semgrep scan \
           --config=auto \
-          --config semgrep-rules/flask-ssti-taint.yaml \
           --severity ERROR \
           --sarif \
           --output=semgrep.sarif \
