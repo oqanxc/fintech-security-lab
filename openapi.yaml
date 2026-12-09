@@ -39,6 +39,26 @@ paths:
                   type: string
                   description: URL to be fetched by the server
                   example: "http://vulnerableapp.com/"
+  /ssti/user-template:
+    get:
+      summary: SSTI test endpoint
+      description: Accepts a template query parameter as user-provided data.
+      parameters:
+        - name: template
+          in: query
+          required: false
+          schema:
+            type: string
+            default: Hello Guest!
+          example: Hello Guest!
+      responses:
+        "200":
+          description: Template rendered successfully
+          content:
+            text/html:
+              schema:
+                type: string
+                
       responses:
         "200":
           description: Successful response
