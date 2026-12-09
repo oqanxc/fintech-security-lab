@@ -21,9 +21,12 @@ ssti_bp = Blueprint("ssti", __name__)
 
 @ssti_bp.route("/ssti/user-template", methods=["GET"])
 def user_controlled_template():
-    template = request.args.get(
+    greeting = request.args.get(
         "template",
-        "<h1>Hello Guest!</h1>"
+        "Hello Guest!"
     )
 
-    return render_template_string(template)
+    return render_template(
+        "ssti/user_template.html",
+        greeting=greeting
+    )
