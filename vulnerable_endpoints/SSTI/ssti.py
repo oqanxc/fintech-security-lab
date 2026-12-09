@@ -1,4 +1,4 @@
-from flask import Blueprint, request, render_template_string, jsonify
+from flask import Blueprint, render_template, request, render_template_string, jsonify
 from markupsafe import escape
 
 ssti_bp = Blueprint("ssti", __name__)
