@@ -11,7 +11,7 @@ from vulnerable_endpoints.xss import xss_bp
 app.register_blueprint(xss_bp)
 from vulnerable_endpoints.ssrf import tools
 app.register_blueprint(tools)
-from vulnerable_endpoints.ssti import ssti_bp
+from vulnerable_endpoints.SSTI.ssti import ssti_bp
 app.register_blueprint(ssti_bp)
 
 SECRET_KEY = os.getenv("SECRET_KEY", "default_safe_dev_key")
