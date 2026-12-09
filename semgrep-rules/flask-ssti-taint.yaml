@@ -1,0 +1,17 @@
+
+rules:
+  - id: flask-ssti-user-controlled-template
+    languages:
+      - python
+    mode: taint
+    severity: ERROR
+    message: User-controlled input reaches render_template_string and may cause SSTI.
+
+    pattern-sources:
+      - pattern: request.args.get(...)
+        exact: true
+
+    pattern-sinks:
+      - patterns:
+          - pattern: render_template_string($TEMPLATE, ...)
+          - focus-metavariable: $TEMPLATE
