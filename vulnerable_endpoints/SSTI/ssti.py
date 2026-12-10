@@ -16,19 +16,19 @@ ssti_bp = Blueprint("ssti", __name__)
 #     """
 
 #     return render_template_string(template,name=name)
+def get_greeting(template):
+    if not template:
+        return "Hello Guest!"
 
+    return template
 
 
 @ssti_bp.route("/ssti/user-template", methods=["GET"])
 def user_controlled_template():
-    greeting = request.args.get(
-        "template",
-        "Hello Guest!"
-    )
+    greeting = get_greeting(request.args.get("template"))
 
     return render_template(
         "ssti/user_template.html",
         greeting=greeting
     )
-
 
