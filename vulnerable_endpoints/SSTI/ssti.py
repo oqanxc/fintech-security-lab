@@ -23,13 +23,10 @@ def get_greeting(template):
     return template
 
 
-@ssti_bp.route("/ssti/user-template", methods=["GET"])
-def user_controlled_template():
-    greeting = get_greeting(request.args.get("template"))
+@ssti_bp.route("/ssti/vulnerable", methods=["GET"])
+def vulnerable_ssti():
+    template = request.args.get("template", "Hello Guest!")
 
-    return render_template(
-        "ssti/user_template.html",
-        greeting=greeting
-    )
+    return render_template_string(template)
 
 

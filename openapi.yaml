@@ -41,28 +41,29 @@ paths:
                   example: "http://vulnerableapp.com/"
   /ssti/user-template:
     get:
-      summary: SSTI test endpoint
-      description: Accepts a template query parameter as user-provided data.
+      summary: Safe SSTI test endpoint
       parameters:
         - name: template
           in: query
           required: false
           schema:
             type: string
-            default: Hello Guest!
-          example: Hello Guest!
       responses:
         "200":
-          description: Template rendered successfully
-          content:
-            text/html:
-              schema:
-                type: string
+          description: Safe template rendered successfully
+
+  /ssti/vulnerable:
+    get:
+      summary: Intentionally vulnerable SSTI endpoint
+      parameters:
+        - name: template
+          in: query
+          required: false
+          schema:
+            type: string
+            default: "{{7*7}}"
+      responses:
+        "200":
+          description: Template expression evaluated
                 
-      responses:
-        "200":
-          description: Successful response
-        "400":
-          description: Invalid URL
-        "502":
-          description: Upstream request failed
+      
