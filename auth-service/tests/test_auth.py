@@ -11,9 +11,9 @@ AUTH_SERVICE_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(AUTH_SERVICE_DIR))
 
 # Set isolated test credentials before importing the application
-os.environ["JWT_SECRET_KEY"] = "test-secret-key-for-pytest-only-32bytes"
-os.environ["AUTH_USERNAME"] = "test-user"
-os.environ["AUTH_PASSWORD"] = "test-password"
+os.environ["JWT_SECRET_KEY"] = "test-secret-key-for-pytest-only-32bytes" # nosec B105
+os.environ["AUTH_USERNAME"] = "test-user" # nosec B105
+os.environ["AUTH_PASSWORD"] = "test-password" # nosec B105
 
 from app import app
 
@@ -58,9 +58,9 @@ def test_login_with_valid_credentials_returns_jwt(client):
 def test_login_with_invalid_credentials_returns_401(client):
     response = client.post(
         "/api/v1/login",
-        json={
-            "username": "test-user",
-            "password": "wrong-password"
+        json={ 
+            "username": "test-user", # nosec B105
+            "password": "wrong-password" # nosec B105
         }
     )
 
