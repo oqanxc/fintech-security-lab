@@ -100,3 +100,14 @@ def test_protected_endpoint_with_valid_token_returns_200(client):
     assert data["status"] == "success"
     assert data["user"] == "test-user"
     assert data["role"] == "fintech_user"
+
+
+def test_protected_endpoint_without_token_returns_401(client):
+    response = client.get("/api/v1/protected")
+
+    assert response.status_code == 401
+
+    data = response.get_json()
+
+    assert data["status"] == "fail"
+    assert data["message"] == "Authorization header is missing"
