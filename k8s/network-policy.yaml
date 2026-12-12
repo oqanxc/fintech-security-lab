@@ -2,7 +2,7 @@ apiVersion: networking.k8s.io/v1 # define the api version of the resource
 kind: NetworkPolicy # define the kind of resource, in this case a NetworkPolicy
 metadata: 
   name: fintech-security-netpol # define the name of the network policy to control traffic to and from the application
-  namespace: default # define the namespace in which the network policy will be created
+  namespace: production # define the namespace in which the network policy will be created
   labels: 
     app.kubernetes.io/name: fintech-security-app # define the name of the application associated with the network policy
 spec:

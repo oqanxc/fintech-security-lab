@@ -2,7 +2,7 @@ apiVersion: v1 #define the api version of the resource
 kind: Service #define the kind of resource, in this case a Service
 metadata: 
   name: fintech-security-service # define the name of the service to provide access to the application even though IP addresses may change 
-  namespace: default # define the namespace in which the service will be created
+  namespace: production # define the namespace in which the service will be created
   labels: # define the labels for the service, which can be used for selection and organization
     app.kubernetes.io/name: fintech-security-app # define the name of the application associated with the service
 spec: # define the specification of the service, including its type, selector, and ports
