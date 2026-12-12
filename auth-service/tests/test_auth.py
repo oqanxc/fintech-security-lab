@@ -10,10 +10,11 @@ import pytest
 AUTH_SERVICE_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(AUTH_SERVICE_DIR))
 
-# Set isolated test credentials before importing the application
-os.environ["JWT_SECRET_KEY"] = "test-secret-key-for-pytest-only-32bytes" # nosec B105
-os.environ["AUTH_USERNAME"] = "test-user" # nosec B105
-os.environ["AUTH_PASSWORD"] = "test-password" # nosec B105
+# Isolated test-only credentials.
+# These are intentionally hardcoded and must never be used in production.
+os.environ["JWT_SECRET_KEY"] = "test-secret-key-for-pytest-only-32bytes"  # nosec B105
+os.environ["AUTH_USERNAME"] = "test-user"
+os.environ["AUTH_PASSWORD"] = "test-password"  # nosec B105
 
 from app import app
 
@@ -30,17 +31,17 @@ def test_login_with_valid_credentials_returns_jwt(client):
     response = client.post(
         "/api/v1/login",
         json={
-            "username": "test-user", # nosec B105
-            "password": "test-password" # nosec B105
+            "username": "test-user",
+            "password": "test-password"  # nosec B105
         }
     )
 
-    assert response.status_code == 200 # nosec B101
+    assert response.status_code == 200  # nosec B101
 
     data = response.get_json()
 
-    assert data["status"] == "success" # nosec B101
-    assert "token" in data # nosec B101
+    assert data["status"] == "success"  # nosec B101
+    assert "token" in data  # nosec B101
 
     # Verify that the returned JWT is valid
     payload = jwt.decode(
@@ -49,43 +50,38 @@ def test_login_with_valid_credentials_returns_jwt(client):
         algorithms=["HS256"]
     )
 
-    assert payload["sub"] == "test-user" # nosec B101
-    assert payload["role"] == "fintech_user" # nosec B101
-
-
+    assert payload["sub"] == "test-user"  # nosec B101
+    assert payload["role"] == "fintech_user"  # nosec B101
 
 
 def test_login_with_invalid_credentials_returns_401(client):
     response = client.post(
         "/api/v1/login",
-        json={ 
-            "username": "test-user", # nosec B105
-            "password": "wrong-password" # nosec B105
+        json={
+            "username": "test-user",
+            "password": "wrong-password"  # nosec B105
         }
     )
 
-    assert response.status_code == 401 # nosec B101
+    assert response.status_code == 401  # nosec B101
 
     data = response.get_json()
 
-    assert data["status"] == "fail" # nosec B101
-    assert "token" not in data # nosec B101
-
+    assert data["status"] == "fail"  # nosec B101
+    assert "token" not in data  # nosec B101
 
 
 def test_protected_endpoint_with_valid_token_returns_200(client):
-    # First, authenticate and obtain a JWT
     login_response = client.post(
         "/api/v1/login",
         json={
-            "username": "test-user", # nosec B105
-            "password": "test-password" 
+            "username": "test-user",
+            "password": "test-password"  # nosec B105
         }
     )
 
     token = login_response.get_json()["token"]
 
-    # Then, use the JWT to access the protected endpoint
     response = client.get(
         "/api/v1/protected",
         headers={
@@ -93,31 +89,31 @@ def test_protected_endpoint_with_valid_token_returns_200(client):
         }
     )
 
-    assert response.status_code == 200 # nosec B101
+    assert response.status_code == 200  # nosec B101
 
     data = response.get_json()
 
-    assert data["status"] == "success" # nosec B101
-    assert data["user"] == "test-user" # nosec B101
-    assert data["role"] == "fintech_user" # nosec B101
+    assert data["status"] == "success"  # nosec B101
+    assert data["user"] == "test-user"  # nosec B101
+    assert data["role"] == "fintech_user"  # nosec B101
 
 
 def test_protected_endpoint_without_token_returns_401(client):
     response = client.get("/api/v1/protected")
 
-    assert response.status_code == 401 # nosec B101
+    assert response.status_code == 401  # nosec B101
 
     data = response.get_json()
 
-    assert data["status"] == "fail" # nosec B101
-    assert data["message"] == "Authorization header is missing" # nosec B101
+    assert data["status"] == "fail"  # nosec B101
+    assert data["message"] == "Authorization header is missing"  # nosec B101
 
 
 def test_protected_endpoint_with_tampered_token_returns_401(client):
     login_response = client.post(
         "/api/v1/login",
         json={
-            "username": "test-user",    # nosec B105
+            "username": "test-user",
             "password": "test-password"  # nosec B105
         }
     )
@@ -136,8 +132,7 @@ def test_protected_endpoint_with_tampered_token_returns_401(client):
         }
     )
 
-    assert response.status_code == 401 # nosec B101
-
+    assert response.status_code == 401  # nosec B101
 
 
 def test_protected_endpoint_with_expired_token_returns_401(client):
@@ -161,13 +156,12 @@ def test_protected_endpoint_with_expired_token_returns_401(client):
         }
     )
 
-    assert response.status_code == 401
+    assert response.status_code == 401  # nosec B101
 
     data = response.get_json()
 
-    assert data["status"] == "fail"
-    assert data["message"] == "Invalid or expired token"
-
+    assert data["status"] == "fail"  # nosec B101
+    assert data["message"] == "Invalid or expired token"  # nosec B101
 
 
 def test_admin_endpoint_denies_regular_user(client):
@@ -175,7 +169,7 @@ def test_admin_endpoint_denies_regular_user(client):
         "/api/v1/login",
         json={
             "username": "test-user",
-            "password": "test-password"
+            "password": "test-password"  # nosec B105
         }
     )
 
@@ -186,31 +180,10 @@ def test_admin_endpoint_denies_regular_user(client):
         headers={"Authorization": f"Bearer {token}"}
     )
 
-    assert response.status_code == 403
+    assert response.status_code == 403  # nosec B101
 
     data = response.get_json()
-    assert data["message"] == "Admin privileges required"
-
-def test_admin_endpoint_denies_regular_user(client):
-    login_response = client.post(
-        "/api/v1/login",
-        json={
-            "username": "test-user",
-            "password": "test-password"
-        }
-    )
-
-    token = login_response.get_json()["token"]
-
-    response = client.get(
-        "/api/v1/admin",
-        headers={"Authorization": f"Bearer {token}"}
-    )
-
-    assert response.status_code == 403
-
-    data = response.get_json()
-    assert data["message"] == "Admin privileges required"
+    assert data["message"] == "Admin privileges required"  # nosec B101
 
 
 def test_admin_endpoint_allows_admin(client):
@@ -232,7 +205,7 @@ def test_admin_endpoint_allows_admin(client):
         headers={"Authorization": f"Bearer {admin_token}"}
     )
 
-    assert response.status_code == 200
+    assert response.status_code == 200  # nosec B101
 
     data = response.get_json()
-    assert data["message"] == "Admin access granted"
+    assert data["message"] == "Admin access granted"  # nosec B101
