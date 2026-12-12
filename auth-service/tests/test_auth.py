@@ -35,12 +35,12 @@ def test_login_with_valid_credentials_returns_jwt(client):
         }
     )
 
-    assert response.status_code == 200
+    assert response.status_code == 200 # nosec B101
 
     data = response.get_json()
 
-    assert data["status"] == "success"
-    assert "token" in data
+    assert data["status"] == "success" # nosec B101
+    assert "token" in data # nosec B101
 
     # Verify that the returned JWT is valid
     payload = jwt.decode(
@@ -49,8 +49,8 @@ def test_login_with_valid_credentials_returns_jwt(client):
         algorithms=["HS256"]
     )
 
-    assert payload["sub"] == "test-user"
-    assert payload["role"] == "fintech_user"
+    assert payload["sub"] == "test-user" # nosec B101
+    assert payload["role"] == "fintech_user" # nosec B101
 
 
 
@@ -93,13 +93,13 @@ def test_protected_endpoint_with_valid_token_returns_200(client):
         }
     )
 
-    assert response.status_code == 200
+    assert response.status_code == 200 # nosec B101
 
     data = response.get_json()
 
-    assert data["status"] == "success"
-    assert data["user"] == "test-user"
-    assert data["role"] == "fintech_user"
+    assert data["status"] == "success" # nosec B101
+    assert data["user"] == "test-user" # nosec B101
+    assert data["role"] == "fintech_user" # nosec B101
 
 
 def test_protected_endpoint_without_token_returns_401(client):
@@ -109,5 +109,5 @@ def test_protected_endpoint_without_token_returns_401(client):
 
     data = response.get_json()
 
-    assert data["status"] == "fail"
-    assert data["message"] == "Authorization header is missing"
+    assert data["status"] == "fail" # nosec B101
+    assert data["message"] == "Authorization header is missing" # nosec B101
