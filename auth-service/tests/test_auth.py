@@ -1,0 +1,102 @@
+
+import os
+import sys
+from pathlib import Path
+
+import jwt
+import pytest
+
+# Make auth-service/app.py importable
+AUTH_SERVICE_DIR = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(AUTH_SERVICE_DIR))
+
+# Set isolated test credentials before importing the application
+os.environ["JWT_SECRET_KEY"] = "test-secret-key-for-pytest-only-32bytes"
+os.environ["AUTH_USERNAME"] = "test-user"
+os.environ["AUTH_PASSWORD"] = "test-password"
+
+from app import app
+
+
+@pytest.fixture
+def client():
+    app.config["TESTING"] = True
+
+    with app.test_client() as client:
+        yield client
+
+
+def test_login_with_valid_credentials_returns_jwt(client):
+    response = client.post(
+        "/api/v1/login",
+        json={
+            "username": "test-user",
+            "password": "test-password"
+        }
+    )
+
+    assert response.status_code == 200
+
+    data = response.get_json()
+
+    assert data["status"] == "success"
+    assert "token" in data
+
+    # Verify that the returned JWT is valid
+    payload = jwt.decode(
+        data["token"],
+        os.environ["JWT_SECRET_KEY"],
+        algorithms=["HS256"]
+    )
+
+    assert payload["sub"] == "test-user"
+    assert payload["role"] == "fintech_user"
+
+
+
+
+def test_login_with_invalid_credentials_returns_401(client):
+    response = client.post(
+        "/api/v1/login",
+        json={
+            "username": "test-user",
+            "password": "wrong-password"
+        }
+    )
+
+    assert response.status_code == 401
+
+    data = response.get_json()
+
+    assert data["status"] == "fail"
+    assert "token" not in data
+
+
+
+def test_protected_endpoint_with_valid_token_returns_200(client):
+    # First, authenticate and obtain a JWT
+    login_response = client.post(
+        "/api/v1/login",
+        json={
+            "username": "test-user",
+            "password": "test-password"
+        }
+    )
+
+    token = login_response.get_json()["token"]
+
+    # Then, use the JWT to access the protected endpoint
+    response = client.get(
+        "/api/v1/protected",
+        headers={
+            "Authorization": f"Bearer {token}"
+        }
+    )
+
+    assert response.status_code == 200
+
+    data = response.get_json()
+
+    assert data["status"] == "success"
+    assert data["user"] == "test-user"
+    assert data["role"] == "fintech_user"
