@@ -30,8 +30,8 @@ def test_login_with_valid_credentials_returns_jwt(client):
     response = client.post(
         "/api/v1/login",
         json={
-            "username": "test-user",
-            "password": "test-password"
+            "username": "test-user", # nosec B105
+            "password": "test-password" # nosec B105
         }
     )
 
