@@ -64,12 +64,12 @@ def test_login_with_invalid_credentials_returns_401(client):
         }
     )
 
-    assert response.status_code == 401
+    assert response.status_code == 401 # nosec B101
 
     data = response.get_json()
 
-    assert data["status"] == "fail"
-    assert "token" not in data
+    assert data["status"] == "fail" # nosec B101
+    assert "token" not in data # nosec B101
 
 
 
@@ -105,7 +105,7 @@ def test_protected_endpoint_with_valid_token_returns_200(client):
 def test_protected_endpoint_without_token_returns_401(client):
     response = client.get("/api/v1/protected")
 
-    assert response.status_code == 401
+    assert response.status_code == 401 # nosec B101
 
     data = response.get_json()
 
