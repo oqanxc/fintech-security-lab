@@ -2,7 +2,7 @@
 import os
 import sys
 from pathlib import Path
-
+import datetime
 import jwt
 import pytest
 
@@ -78,8 +78,8 @@ def test_protected_endpoint_with_valid_token_returns_200(client):
     login_response = client.post(
         "/api/v1/login",
         json={
-            "username": "test-user",
-            "password": "test-password"
+            "username": "test-user", # nosec B105
+            "password": "test-password" 
         }
     )
 
@@ -111,3 +111,128 @@ def test_protected_endpoint_without_token_returns_401(client):
 
     assert data["status"] == "fail" # nosec B101
     assert data["message"] == "Authorization header is missing" # nosec B101
+
+
+def test_protected_endpoint_with_tampered_token_returns_401(client):
+    login_response = client.post(
+        "/api/v1/login",
+        json={
+            "username": "test-user",    # nosec B105
+            "password": "test-password"  # nosec B105
+        }
+    )
+
+    token = login_response.get_json()["token"]
+
+    # Modify the JWT
+    tampered_token = token[:-1] + (
+        "A" if token[-1] != "A" else "B"
+    )
+
+    response = client.get(
+        "/api/v1/protected",
+        headers={
+            "Authorization": f"Bearer {tampered_token}"
+        }
+    )
+
+    assert response.status_code == 401 # nosec B101
+
+
+
+def test_protected_endpoint_with_expired_token_returns_401(client):
+    expired_payload = {
+        "sub": "test-user",
+        "role": "fintech_user",
+        "exp": datetime.datetime.now(datetime.timezone.utc)
+              - datetime.timedelta(hours=1)
+    }
+
+    expired_token = jwt.encode(
+        expired_payload,
+        os.environ["JWT_SECRET_KEY"],
+        algorithm="HS256"
+    )
+
+    response = client.get(
+        "/api/v1/protected",
+        headers={
+            "Authorization": f"Bearer {expired_token}"
+        }
+    )
+
+    assert response.status_code == 401
+
+    data = response.get_json()
+
+    assert data["status"] == "fail"
+    assert data["message"] == "Invalid or expired token"
+
+
+
+def test_admin_endpoint_denies_regular_user(client):
+    login_response = client.post(
+        "/api/v1/login",
+        json={
+            "username": "test-user",
+            "password": "test-password"
+        }
+    )
+
+    token = login_response.get_json()["token"]
+
+    response = client.get(
+        "/api/v1/admin",
+        headers={"Authorization": f"Bearer {token}"}
+    )
+
+    assert response.status_code == 403
+
+    data = response.get_json()
+    assert data["message"] == "Admin privileges required"
+
+def test_admin_endpoint_denies_regular_user(client):
+    login_response = client.post(
+        "/api/v1/login",
+        json={
+            "username": "test-user",
+            "password": "test-password"
+        }
+    )
+
+    token = login_response.get_json()["token"]
+
+    response = client.get(
+        "/api/v1/admin",
+        headers={"Authorization": f"Bearer {token}"}
+    )
+
+    assert response.status_code == 403
+
+    data = response.get_json()
+    assert data["message"] == "Admin privileges required"
+
+
+def test_admin_endpoint_allows_admin(client):
+    admin_payload = {
+        "sub": "admin-user",
+        "role": "admin",
+        "exp": datetime.datetime.now(datetime.timezone.utc)
+              + datetime.timedelta(hours=1)
+    }
+
+    admin_token = jwt.encode(
+        admin_payload,
+        os.environ["JWT_SECRET_KEY"],
+        algorithm="HS256"
+    )
+
+    response = client.get(
+        "/api/v1/admin",
+        headers={"Authorization": f"Bearer {admin_token}"}
+    )
+
+    assert response.status_code == 200
+
+    data = response.get_json()
+    assert data["message"] == "Admin access granted"
