@@ -3,7 +3,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // Include router module (Blueprint)
-const osCommandRouter = require('./vulnerable_endpoints/os_command_injection');
+const osCommandRouter = require('./examples/vulnerable_endpoints/os_command_injection');
 
 // Launch the application and use the router for the '/os-cmd' endpoint
 app.use('/os-cmd', osCommandRouter);

@@ -1,5 +1,4 @@
-from vulnerable_endpoints.SSTI.ssti import get_greeting
-
+from examples.vulnerable_endpoints.SSTI.ssti import get_greeting
 
 def test_get_greeting_returns_user_input():
     result = get_greeting("Hello Okan!")

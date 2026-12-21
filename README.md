@@ -22,7 +22,7 @@ Semgrep: Rule-based, multi-language static analysis that complements Bandit and 
 
 CodeQL: Deep semantic SAST focused on taint analysis. Tracks unsanitized input flows from sources to vulnerable sinks across interprocedural call graphs.
 
-TruffleHog: Scans git commit history and CI runners for high-entropy secrets and verified credentials. Enforced locally via a Docker-based pre-commit hook for a shift-left workflow.
+TruffleHog: Detects exposed secrets and credentials. Integrated into the local Git workflow through a pre-commit hook, with additional secret scanning in CI.
 
 Trivy (SCA & Image): Scans the container base image and language-level dependencies (pip/npm) for known CVEs.
 
@@ -41,15 +41,21 @@ Every image that reaches **Deploy to Production** has already: passed all static
 
 Note: staging/production deployment steps are currently simulated (no real cluster is connected — GitHub Actions runners can't reach a local machine behind NAT, and no cloud cluster is provisioned for this project). The approval mechanism itself is fully real and functions exactly as it would with a live deployment target.
 
+
 ## Local development
 
-Secrets are checked twice: once locally, before a commit is even created, and again in CI as a backstop.
+Secrets are checked locally before commits through a TruffleHog pre-commit hook and again in CI as a backstop.
 
+Install and enable pre-commit:
 
-pip install pre-commit
-pre-commit install
+```bash
+python -m pip install pre-commit
+python -m pre_commit install
+```
 
+## Security lab notice
 
+The `examples/vulnerable_endpoints/` directory intentionally contains vulnerable code for security testing and educational purposes. These endpoints are designed for controlled lab environments and must not be exposed to production or public networks.
 
 ## Roadmap
 
@@ -61,14 +67,12 @@ pre-commit install
 - SBOM generation (CycloneDX)
 - Staging/production environments with a manual approval gate for production
 - Email notification on pipeline failure
-- Pre-commit hook for local secret scanning (Docker-based TruffleHog)
+- Local pre-commit hook for secret scanning (TruffleHog)
 - Dependabot for automated updates (pip, npm, GitHub Actions, Docker base image)
 - Third-party actions pinned to fixed versions instead of `@main` / `@master`
 - Least-privilege `permissions` on every workflow job
 
 **Planned**
-- Re-architect the demo application into a fintech-style microservice setup (auth service with JWT, payment/transfer endpoint, balance query service, API gateway) to demonstrate security patterns relevant to regulated financial systems (IDOR, token handling, PCI-DSS-adjacent controls)
-- AI-assisted triage — LLM-based summarization and prioritization of scan findings on each PR
 - Real cloud-hosted staging/production clusters to replace the current simulated deploy steps
 
 ## Running locally

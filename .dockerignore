@@ -3,5 +3,9 @@ venv/
 env/
 __pycache__/
 *.pyc
-.git
-.github
+.git/
+.github/
+tests/
+k8s/
+.env
+*.md

@@ -3,16 +3,11 @@ import sqlite3
 from flask import Flask, request, jsonify
 
 app = Flask(__name__)
-from vulnerable_endpoints.sql_injection import sqli_bp
-app.register_blueprint(sqli_bp)
-from vulnerable_endpoints.crlf_injection import crlf_bp
-app.register_blueprint(crlf_bp)
-from vulnerable_endpoints.xss import xss_bp
-app.register_blueprint(xss_bp)
-from vulnerable_endpoints.ssrf import tools
-app.register_blueprint(tools)
-from vulnerable_endpoints.SSTI.ssti import ssti_bp
-app.register_blueprint(ssti_bp)
+from examples.vulnerable_endpoints.sql_injection import sqli_bp
+from examples.vulnerable_endpoints.crlf_injection import crlf_bp
+from examples.vulnerable_endpoints.xss import xss_bp
+from examples.vulnerable_endpoints.ssrf import tools
+from examples.vulnerable_endpoints.SSTI.ssti import ssti_bp
 
 SECRET_KEY = os.getenv("SECRET_KEY", "default_safe_dev_key")
 DATABASE = "test.db"
@@ -56,7 +51,3 @@ if __name__ == "__main__":
     init_db()
     #  0.0.0.0 listening for Docker container compatilibity.
     app.run(host="0.0.0.0", port=5000)  # nosec B104
-
-
-# TEST SECRET - PIPELINE TRUFFLEHOG GATE VERIFICATION
-# GENERIC = "_1234567890abcdef1234567890abcdef12345678"
