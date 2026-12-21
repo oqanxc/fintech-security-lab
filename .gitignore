@@ -1,6 +1,23 @@
+# Python
 venv/
 __pycache__/
-*.db
-.DS_Store
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Node.js
 node_modules/
+
+# Environment and secrets
 .env
+.env.*
+!.env.example
+
+# Database
+*.db
+# IDE
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
