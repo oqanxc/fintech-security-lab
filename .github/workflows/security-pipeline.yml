@@ -100,8 +100,9 @@ jobs:
         run: |
           echo "=== Running Bandit SAST Scanner ==="
           bandit -r . -f sarif -o bandit-results.sarif
-          
+
       - name: Map Bandit Severity for GitHub
+        if : always() && hashFiles('bandit-results.sarif') != ''
         run: |
           python - <<'PY'
           import json
