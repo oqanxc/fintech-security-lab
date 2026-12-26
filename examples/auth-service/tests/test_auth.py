@@ -58,7 +58,7 @@ def test_login_with_invalid_credentials_returns_401(client):
     response = client.post(
         "/api/v1/login",
         json={
-            "username": "test-user",
+            "username": "test-user",  # nosec B101
             "password": "wrong-password"  # nosec B105
         }
     )
