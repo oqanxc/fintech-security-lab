@@ -8,7 +8,6 @@ on:
 
 permissions:
   contents: read
-  
 
 jobs:
   test:
@@ -101,6 +100,40 @@ jobs:
         run: |
           echo "=== Running Bandit SAST Scanner ==="
           bandit -r . -f sarif -o bandit-results.sarif
+
+      - name: Map Bandit Severity for GitHub
+        if : always() && hashFiles('bandit-results.sarif') != ''
+        run: |
+          python - <<'PY'
+          import json
+
+          path = "bandit-results.sarif"
+
+          with open(path, encoding="utf-8") as f:
+              sarif = json.load(f)
+
+          mapping = {
+              "HIGH": "8.0",
+              "MEDIUM": "5.0",
+              "LOW": "2.0"
+          }
+
+          for run in sarif.get("runs", []):
+              rules = {
+                  rule["id"]: rule
+                  for rule in run["tool"]["driver"].get("rules", [])
+              }
+
+              for result in run.get("results", []):
+                  severity = result.get("properties", {}).get("issue_severity", "").upper()
+                  rule = rules.get(result.get("ruleId"))
+
+                  if severity in mapping and rule:
+                      rule.setdefault("properties", {})["security-severity"] = mapping[severity]
+
+          with open(path, "w", encoding="utf-8") as f:
+              json.dump(sarif, f, indent=2)
+          PY
 
       - name: Upload Bandit SARIF to GitHub Security
         uses: github/codeql-action/upload-sarif@v4
@@ -288,6 +321,17 @@ jobs:
         run: |
           docker build --no-cache -t fintech-security-lab:latest .
 
+      - name: Run Trivy Scan - PyGoat Dependencies
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: 'fs'
+          scan-ref: 'targets/pygoat'
+          format: 'sarif'
+          output: 'trivy-pygoat-results.sarif'
+          scanners: 'vuln'
+          exit-code: '0'
+          vuln-type: 'library'
+          severity: 'HIGH,CRITICAL'
 
       - name: Run Trivy Vulnerability Scanner
         uses: aquasecurity/trivy-action@v0.36.0
@@ -345,12 +389,26 @@ jobs:
           sarif_file: 'trivy-results.sarif'
           category: 'trivy-container'
 
+      - name: Upload PyGoat SARIF to GitHub Security
+        uses: github/codeql-action/upload-sarif@v4
+        if: always() && hashFiles('trivy-pygoat-results.sarif') != ''
+        with:
+          sarif_file: 'trivy-pygoat-results.sarif'
+          category: 'trivy-pygoat'      
+
       - name: Upload Trivy SARIF Artifact
         if: always() && hashFiles('trivy-results.sarif') != ''
         uses: actions/upload-artifact@v4
         with:
           name: trivy-sarif
           path: trivy-results.sarif
+
+      - name: Upload PyGoat SARIF Artifact
+        if: always() && hashFiles('trivy-pygoat-results.sarif') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-pygoat-sarif
+          path: trivy-pygoat-results.sarif
 
   
   sign_image:
