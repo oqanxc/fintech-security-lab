@@ -8,7 +8,6 @@ on:
 
 permissions:
   contents: read
-  
 
 jobs:
   test:
@@ -288,6 +287,17 @@ jobs:
         run: |
           docker build --no-cache -t fintech-security-lab:latest .
 
+      - name: Run Trivy Scan - PyGoat Dependencies
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: 'fs'
+          scan-ref: 'targets/pygoat'
+          format: 'sarif'
+          output: 'trivy-pygoat-results.sarif'
+          scanners: 'vuln'
+          exit-code: '0'
+          vuln-type: 'library'
+          severity: 'HIGH,CRITICAL'
 
       - name: Run Trivy Vulnerability Scanner
         uses: aquasecurity/trivy-action@v0.36.0
@@ -345,12 +355,26 @@ jobs:
           sarif_file: 'trivy-results.sarif'
           category: 'trivy-container'
 
+      - name: Upload PyGoat SARIF to GitHub Security
+        uses: github/codeql-action/upload-sarif@v4
+        if: always() && hashFiles('trivy-pygoat-results.sarif') != ''
+        with:
+          sarif_file: 'trivy-pygoat-results.sarif'
+          category: 'trivy-pygoat'      
+
       - name: Upload Trivy SARIF Artifact
         if: always() && hashFiles('trivy-results.sarif') != ''
         uses: actions/upload-artifact@v4
         with:
           name: trivy-sarif
           path: trivy-results.sarif
+          
+      - name: Upload PyGoat SARIF Artifact
+        if: always() && hashFiles('trivy-pygoat-results.sarif') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-pygoat-sarif
+          path: trivy-pygoat-results.sarif
 
   
   sign_image:
