@@ -74,7 +74,6 @@ jobs:
             "Rule: \(.ruleId)\nMessage: \(.message.text)\nFile: \(.locations[0].physicalLocation.artifactLocation.uri)\nLine: \(.locations[0].physicalLocation.region.startLine)\n"
           ' semgrep.sarif
 
-
   sast_Bandit:
     name: SAST (Bandit)
     runs-on: ubuntu-latest
