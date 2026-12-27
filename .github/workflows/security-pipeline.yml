@@ -75,7 +75,6 @@ jobs:
           ' semgrep.sarif
 
 
-
   sast_Bandit:
     name: SAST (Bandit)
     runs-on: ubuntu-latest
