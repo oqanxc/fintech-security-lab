@@ -14,7 +14,6 @@ RUN pip install --no-cache-dir --upgrade pip "setuptools>=78.1.1" wheel && \
     pip install --no-cache-dir --target=/install --upgrade \
         "msgpack>=1.2.4" "urllib3>=2.8.0"
 
-
 FROM python:3.11-slim-bookworm
 WORKDIR /app
 
