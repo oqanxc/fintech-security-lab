@@ -14,7 +14,6 @@ RUN pip install --no-cache-dir --upgrade pip "setuptools>=78.1.1" wheel && \
     pip install --no-cache-dir --target=/install --upgrade \
         "msgpack>=1.2.4" "urllib3>=2.8.0"
 
-
 FROM python:3.11-slim-bookworm
 WORKDIR /app
 
@@ -25,7 +24,6 @@ RUN apt-get update && \
 
 COPY --from=builder /install /usr/local/lib/python3.11/site-packages
 COPY . .
-
 
 RUN rm -rf /usr/local/lib/python3.11/site-packages/pip* \
            /usr/local/lib/python3.11/site-packages/setuptools* \
