@@ -27,7 +27,10 @@ def lab1():
         try:
             # Intentionally vulnerable command execution
             process = subprocess.Popen(
-                command, shell=False, stdout=subprocess.PIPE, stderr=subprocess.PIPE
+                ["dig", domain] if os_type != "win" else ["nslookup", domain],
+                shell=False, 
+                stdout=subprocess.PIPE, 
+                stderr=subprocess.PIPE
             )
             stdout, stderr = process.communicate()
             output = stdout.decode("utf-8") + stderr.decode("utf-8")
