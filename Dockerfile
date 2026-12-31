@@ -25,7 +25,6 @@ RUN apt-get update && \
 COPY --from=builder /install /usr/local/lib/python3.11/site-packages
 COPY . .
 
-
 RUN rm -rf /usr/local/lib/python3.11/site-packages/pip* \
            /usr/local/lib/python3.11/site-packages/setuptools* \
            /usr/local/bin/pip* \
