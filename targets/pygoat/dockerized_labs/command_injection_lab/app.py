@@ -53,7 +53,6 @@ def lab1():
 
     return render_template("lab1.html")
 
-
 @app.route("/lab2", methods=["GET", "POST"])
 def lab2():
     """Lab 2: Python eval() Code Execution"""
