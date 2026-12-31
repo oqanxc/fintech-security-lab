@@ -25,6 +25,9 @@ def lab1():
             domain
         ):
             return render_template("lab1.html", output="Invalid domain")
+        
+        if os_type not in ("win", "linux"):
+            return render_template("lab1.html", output="Invalid OS")
 
         if os_type == "win":
             command = f"nslookup {domain}"
