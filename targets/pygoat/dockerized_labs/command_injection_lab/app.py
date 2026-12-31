@@ -1,6 +1,7 @@
 from flask import Flask, render_template, request
 import subprocess
 import os
+import re
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = "your-secret-key-here"
@@ -18,6 +19,12 @@ def lab1():
     if request.method == "POST":
         domain = request.form.get("domain", "")
         os_type = request.form.get("os", "")
+
+        if not re.fullmatch(
+            r"(?=.{1,253}$)(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}",
+            domain
+        ):
+            return render_template("lab1.html", output="Invalid domain")
 
         if os_type == "win":
             command = f"nslookup {domain}"
