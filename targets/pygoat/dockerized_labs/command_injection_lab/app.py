@@ -20,16 +20,32 @@ def lab1():
     """Lab 1: Name Server Lookup"""
     if request.method == "POST":
         domain = request.form.get("domain", "")
+        os_type = request.form.get("os", "")
 
         if not re.fullmatch(
             r"(?=.{1,253}$)(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}",
             domain
         ):
             return render_template("lab1.html", output="Invalid domain")
+        
+        if os_type not in ("win", "linux"):
+            return render_template("lab1.html", output="Invalid OS")
+
+        if os_type == "win":
+            command = f"nslookup {domain}"
+        else:
+            command = f"dig {domain}"
 
         try:
-            answers = dns.resolver.resolve(domain, "A", lifetime=5)
-            output = "\n".join(r.to_text() for r in answers)
+            # Intentionally vulnerable command execution
+            process = subprocess.Popen(
+                ["dig", domain] if os_type != "win" else ["nslookup", domain],
+                shell=False, 
+                stdout=subprocess.PIPE, 
+                stderr=subprocess.PIPE
+            )
+            stdout, stderr = process.communicate()
+            output = stdout.decode("utf-8") + stderr.decode("utf-8")
         except Exception as e:
             output = str(e)
 
